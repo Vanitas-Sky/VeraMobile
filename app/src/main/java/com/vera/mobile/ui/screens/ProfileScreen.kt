@@ -130,7 +130,9 @@ fun ProfileScreen(
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(Icons.Default.CheckCircle, contentDescription = null, tint = Color(0xFF10B981), modifier = Modifier.size(14.dp))
                                 Spacer(modifier = Modifier.width(4.dp))
-                                Text("${p.server_status} (${p.api_version})", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color(0xFF047857))
+                                val cleanVersion = p.api_version.replace(" (Sanctum)", "").replace(Regex("(?i)\\(.*?\\)"), "").trim()
+                                val displayStatus = if (cleanVersion.isNotBlank()) "${p.server_status} ($cleanVersion)" else p.server_status
+                                Text(displayStatus, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color(0xFF047857))
                             }
                         }
                     }

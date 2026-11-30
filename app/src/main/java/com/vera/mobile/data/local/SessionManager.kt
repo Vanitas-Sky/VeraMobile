@@ -26,7 +26,7 @@ class SessionManager(private val context: Context) {
         }
     }
 
-    // Token JWT / Sanctum
+    // Token de autenticación
     val authToken: Flow<String?> = context.dataStore.data.map { preferences ->
         preferences[TOKEN_KEY]
     }

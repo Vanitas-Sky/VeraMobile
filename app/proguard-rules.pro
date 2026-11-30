@@ -20,7 +20,7 @@
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
 
-# Mantener intactos los modelos de datos que se comunican con Laravel
+# Mantener intactos los modelos de datos de la API
 -keep class com.vera.mobile.data.remote.** { *; }
 -keepclassmembers class com.vera.mobile.data.remote.** { *; }
 

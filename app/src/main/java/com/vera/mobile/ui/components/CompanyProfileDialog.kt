@@ -61,7 +61,7 @@ fun CompanyProfileDialog(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.CheckCircle, contentDescription = null, tint = Color(0xFF10B981), modifier = Modifier.size(14.dp))
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text("Online (v1)", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color(0xFF047857))
+                        Text("Conectado", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color(0xFF047857))
                     }
                 }
 

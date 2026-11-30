@@ -10,7 +10,6 @@ import java.util.concurrent.TimeUnit
 
 object RetrofitClient {
 
-    // Reemplaza con tu dominio exacto de Ngrok
     private const val BASE_URL = "https://vera.sarl/api/v1/"
 
     private val authErrorInterceptor = Interceptor { chain ->
@@ -27,7 +26,6 @@ object RetrofitClient {
 
     private val headersInterceptor = Interceptor { chain ->
         val request = chain.request().newBuilder()
-            // Evita la pantalla HTML de advertencia de la versión gratuita de Ngrok
             .addHeader("ngrok-skip-browser-warning", "true")
             .addHeader("Accept", "application/json")
             .build()
