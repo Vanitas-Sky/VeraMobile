@@ -10,18 +10,18 @@ import com.vera.mobile.data.remote.RegisterRequest
 import com.vera.mobile.data.remote.ResetPasswordRequest
 import kotlinx.coroutines.flow.firstOrNull
 import org.json.JSONObject
-import retrofit2.Response
 
-class AuthRepository(
-    private val apiService: ApiService,
-    private val sessionManager: SessionManager
+open class AuthRepository(
+    private val apiService: ApiService? = null,
+    private val sessionManager: SessionManager? = null
 ) {
     /**
      * Inicia sesión, extrae las credenciales y guarda el rol/auditor en SessionManager.
      */
-    suspend fun login(email: String, pass: String): Result<LoginResponse> {
+    open suspend fun login(email: String, pass: String): Result<LoginResponse> {
+        val api = apiService ?: return Result.failure(Exception("Servicio API no inicializado"))
         return try {
-            val response = apiService.login(LoginRequest(email = email, password = pass))
+            val response = api.login(LoginRequest(email = email, password = pass))
             if (response.isSuccessful && response.body() != null) {
                 val body = response.body()!!
                 
@@ -30,11 +30,8 @@ class AuthRepository(
                 val isAuditor = body.user?.isAuditor ?: (userRole == "AUDITOR_EXTERNO")
                 val termsAccepted = body.user?.termsAccepted ?: false
 
-                // Solo guardamos la sesión en DataStore si ya aceptó los términos.
-                // Si no los ha aceptado, el modal en LoginScreen solicitará la aceptación
-                // antes de persistir la sesión.
                 if (termsAccepted) {
-                    sessionManager.saveSession(
+                    sessionManager?.saveSession(
                         token = token,
                         role = userRole,
                         isAuditorUser = isAuditor
@@ -55,13 +52,14 @@ class AuthRepository(
     /**
      * Registra una nueva cuenta de usuario.
      */
-    suspend fun register(
+    open suspend fun register(
         name: String,
         email: String,
         pass: String,
         confirmPass: String,
         terms: Boolean
     ): Result<LoginResponse> {
+        val api = apiService ?: return Result.failure(Exception("Servicio API no inicializado"))
         return try {
             val req = RegisterRequest(
                 name = name,
@@ -70,10 +68,10 @@ class AuthRepository(
                 passwordConfirmation = confirmPass,
                 terms = terms
             )
-            val response = apiService.register(req)
+            val response = api.register(req)
             if (response.isSuccessful && response.body() != null) {
                 val body = response.body()!!
-                sessionManager.saveSession(
+                sessionManager?.saveSession(
                     token = body.token,
                     role = body.user?.role,
                     isAuditorUser = body.user?.isAuditor ?: false
@@ -92,9 +90,10 @@ class AuthRepository(
     /**
      * Solicita el envío del correo o código de recuperación de contraseña.
      */
-    suspend fun forgotPassword(email: String): Result<GenericApiResponse> {
+    open suspend fun forgotPassword(email: String): Result<GenericApiResponse> {
+        val api = apiService ?: return Result.failure(Exception("Servicio API no inicializado"))
         return try {
-            val response = apiService.forgotPassword(ForgotPasswordRequest(email))
+            val response = api.forgotPassword(ForgotPasswordRequest(email))
             if (response.isSuccessful && response.body() != null) {
                 Result.success(response.body()!!)
             } else {
@@ -110,12 +109,13 @@ class AuthRepository(
     /**
      * Restablece la contraseña utilizando el token/código recibido.
      */
-    suspend fun resetPassword(
+    open suspend fun resetPassword(
         email: String,
         token: String,
         newPass: String,
         confirmPass: String
     ): Result<GenericApiResponse> {
+        val api = apiService ?: return Result.failure(Exception("Servicio API no inicializado"))
         return try {
             val request = ResetPasswordRequest(
                 email = email,
@@ -123,7 +123,7 @@ class AuthRepository(
                 password = newPass,
                 passwordConfirmation = confirmPass
             )
-            val response = apiService.resetPassword(request)
+            val response = api.resetPassword(request)
             if (response.isSuccessful && response.body() != null) {
                 Result.success(response.body()!!)
             } else {
@@ -139,16 +139,16 @@ class AuthRepository(
     /**
      * Cierra la sesión en el servidor y limpia DataStore en el dispositivo.
      */
-    suspend fun logout(): Result<Unit> {
+    open suspend fun logout(): Result<Unit> {
         return try {
-            val token = sessionManager.authToken.firstOrNull()
+            val token = sessionManager?.authToken?.firstOrNull()
             if (!token.isNullOrBlank()) {
-                apiService.logout("Bearer $token")
+                apiService?.logout("Bearer $token")
             }
-            sessionManager.clearSession()
+            sessionManager?.clearSession()
             Result.success(Unit)
         } catch (e: Exception) {
-            sessionManager.clearSession()
+            sessionManager?.clearSession()
             Result.success(Unit)
         }
     }

@@ -8,6 +8,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ReceiptLong
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -15,6 +16,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -29,6 +31,8 @@ import com.vera.mobile.ui.payroll.PayrollsScreen
 import com.vera.mobile.ui.payroll.PayrollViewModel
 import com.vera.mobile.ui.employee.EmployeesScreen
 import com.vera.mobile.ui.employee.EmployeeViewModel
+import com.vera.mobile.ui.location.LocationScreen
+import com.vera.mobile.ui.location.LocationViewModel
 import com.vera.mobile.ui.theme.*
 import com.vera.mobile.ui.components.VeraAiFab
 
@@ -88,6 +92,13 @@ fun MainScaffoldScreen(
                 onBack = { currentSecondaryScreen = null }
             )
         }
+        "location" -> {
+            val locationViewModel: LocationViewModel = viewModel()
+            LocationScreen(
+                viewModel = locationViewModel,
+                onBack = { currentSecondaryScreen = null }
+            )
+        }
         else -> {
             Scaffold(
                 topBar = {
@@ -103,6 +114,13 @@ fun MainScaffoldScreen(
                             },
                             colors = TopAppBarDefaults.topAppBarColors(containerColor = Color(0xFF0F172A)),
                             actions = {
+                                IconButton(onClick = { currentSecondaryScreen = "location" }) {
+                                    Icon(
+                                        imageVector = Icons.Default.LocationOn,
+                                        contentDescription = "Sensor GPS y Geolocalización",
+                                        tint = Color.White
+                                    )
+                                }
                                 IconButton(onClick = { currentSecondaryScreen = "invoices" }) {
                                     Icon(
                                         imageVector = Icons.Default.Folder,

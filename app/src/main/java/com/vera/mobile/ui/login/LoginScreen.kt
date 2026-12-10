@@ -16,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -30,6 +31,9 @@ import com.vera.mobile.data.remote.ApiService
 import com.vera.mobile.data.remote.RetrofitClient
 import com.vera.mobile.ui.components.ForgotPasswordDialog
 import com.vera.mobile.ui.components.TermsAcceptanceModal
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.vera.mobile.ui.location.LocationScreen
+import com.vera.mobile.ui.location.LocationViewModel
 import com.vera.mobile.ui.theme.*
 import kotlinx.coroutines.launch
 
@@ -46,8 +50,18 @@ fun LoginScreen(
     var password by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
     var showForgotPasswordDialog by remember { mutableStateOf(false) }
+    var showLocationDemo by remember { mutableStateOf(false) }
 
     val loginState by viewModel.loginState.collectAsState()
+
+    if (showLocationDemo) {
+        val locationViewModel: LocationViewModel = viewModel()
+        LocationScreen(
+            viewModel = locationViewModel,
+            onBack = { showLocationDemo = false }
+        )
+        return
+    }
 
     Box(
         modifier = Modifier
@@ -97,7 +111,7 @@ fun LoginScreen(
                 leadingIcon = { 
                     Icon(Icons.Default.Email, contentDescription = null, tint = EmeraldPrimary) 
                 },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().testTag("email_input"),
                 singleLine = true,
                 shape = RoundedCornerShape(12.dp),
                 colors = OutlinedTextFieldDefaults.colors(
@@ -126,7 +140,7 @@ fun LoginScreen(
                         Icon(image, contentDescription = null, tint = TextSecondary)
                     }
                 },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().testTag("password_input"),
                 singleLine = true,
                 visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                 shape = RoundedCornerShape(12.dp),
@@ -156,7 +170,8 @@ fun LoginScreen(
                 onClick = { viewModel.login(email, password) },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(56.dp),
+                    .height(56.dp)
+                    .testTag("login_button"),
                 enabled = loginState !is AuthUiState.Loading && email.isNotBlank() && password.isNotBlank(),
                 shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(
@@ -190,7 +205,7 @@ fun LoginScreen(
                     fontSize = 13.sp,
                     textAlign = TextAlign.Center,
                     fontWeight = FontWeight.Medium,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth().testTag("login_error_text")
                 )
             }
         }
@@ -207,15 +222,30 @@ fun LoginScreen(
         }
 
         // Footer o versión
-        Text(
-            text = "v1.0.0 • Vera Technology",
+        Column(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .padding(bottom = 24.dp),
-            fontSize = 11.sp,
-            color = TextMuted,
-            letterSpacing = 1.sp
-        )
+                .padding(bottom = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            TextButton(
+                onClick = { showLocationDemo = true },
+                modifier = Modifier.testTag("open_gps_demo_button")
+            ) {
+                Text(
+                    "📍 Probar Sensor de Geolocalización (GPS)",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = EmeraldPrimary
+                )
+            }
+            Text(
+                text = "v1.0.0 • Vera Technology",
+                fontSize = 11.sp,
+                color = TextMuted,
+                letterSpacing = 1.sp
+            )
+        }
     }
 
     // Efecto de Navegación y Verificación de Términos
